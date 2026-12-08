@@ -1,38 +1,49 @@
-# Caption Cleaner Bot
+# Caption Bot (multi-channel, button control)
 
-Channel ke posts/files ke caption se koi bhi text/line hatane wala bot.
-Kya hatana hai wo admin bot ke andar commands se khud set karta hai.
+Ek bot, kai channels. Har channel ki apni alag settings aur apna alag kaam.
+Sab kuch inline buttons se control hota hai: /start dabao aur panel khul jayega.
 
 ## Render par deploy
-1. Ye saari files GitHub repo (private) me daalo.
+1. Saari files GitHub repo (private) me daalo.
 2. Render -> New + -> Web Service -> repo select.
 3. Build: `pip install -r requirements.txt` | Start: `python bot.py`
-4. Environment Variables: API_ID, API_HASH, BOT_TOKEN, ADMINS, MONGO_URI, PYTHON_VERSION=3.11.9 (ya repo me .python-version file, jo ab included hai)
-5. Bot ko channel me Admin banao (Post + Edit messages of others permission).
+4. Env: API_ID, API_HASH, BOT_TOKEN, ADMINS, MONGO_URI (zaroori, warna restart par settings ud jati hain), optional MAX_PARALLEL, BOT_TZ
+5. Bot ko har channel me Admin banao (Post + Edit messages of others).
 6. Bot ko private me /start karo.
 
-## Commands (sirf admin, bot ke private chat me)
-/addtext <text>      - jo text hatana hai add karo (multi-line bhi chalega, ya kisi message ko reply karke /addtext)
-/listtext            - saved texts dekho
-/deltext <no>        - number se text delete
-/cleartext           - saare texts delete
-/mode text|line      - text (default): sirf wahi shabd/text hatao, baaki line same | line: jis line me text mile poori line hatao
-/addchannel <id>     - channel add (-100xxxxxxxxxx ya @username)
-/delchannel <id>     - channel hatao
-/channels            - channels list
-/autoclean on|off    - naye posts auto clean
-/clean [channel_id] [start_id] [end_id] - purane posts clean (end na do to automatic last post tak)
-/stop                - chalti cleaning rok do
-/status              - current settings
+## Kaise use karein
+1. **➕ Add channel** dabao (ya channel ka koi post bot ko forward karo).
+2. Channel chuno -> uski settings buttons se badlo.
+3. **▶️ Run on old posts** se purane posts par lagao, ya **Auto new posts** ON rakho.
+4. Home par **▶️ Run all active** = saare ON channels par ek saath, har channel apni settings ke hisaab se.
 
-## Repair / Restore (hataye hue caption wapas)
-Bot har edit se pehle post ka original caption/text save karta hai (MongoDB `backups` collection, ya local `backups.json`).
-/restore [channel_id] [start_id] [end_id] - original caption wapas lagao (channel na do to saare added channels)
-/backup on|off       - edit se pehle original save karna (default ON)
-/backups             - kitne posts restore ho sakte hain
-/clearbackup [channel_id] - backups delete (jagah bachane ke liye)
+## Har channel ki settings (sab ON/OFF)
+| Page | Features |
+|---|---|
+| Channel | ON/OFF, Auto new posts |
+| 🧹 Clean | Saved texts hatao (text / poori line mode), Remove links, Remove @usernames |
+| 🎨 Format & Link | Bold, Italic, Underline, Strikethrough, Quote, Monospace, Spoiler, Create link, Date, Clear formatting, Preview |
+| 📝 Header / Footer | Caption ke upar / neeche text (Telegram formatting ke saath) |
+| ⚙️ More | Backup ON/OFF, settings saare channels par copy, channel hatao |
+| ♻️ Restore | Hataye hue original captions wapas |
 
-Note: sirf wahi posts restore hote hain jo is update ke BAAD clean hue (backup tabhi bana).
-Pehle se clean ho chuke posts ka original bot ke paas nahi hai.
-Restore ke baad dubara /clean ya autoclean chalega to text phir hat jayega - pehle /autoclean off karo.
-Render par MONGO_URI zaroor set rakho, warna restart par local backups.json ud jaata hai.
+Notes:
+- Monospace ke saath Telegram koi aur formatting allow nahi karta, isliye Monospace ON karte hi baaki format OFF ho jate hain.
+- Formatting poore caption par lagti hai. Header/Footer/Link/Date par nahi, unka apna format rehta hai.
+- Date post ki date se banti hai (BOT_TZ timezone me), isliye dobara scan par duplicate nahi hoti.
+- Dobara scan karne par header/footer/link/date duplicate nahi lagte.
+- Telegram ka naya "Date" entity (reader ke locale me dikhne wali date) is Pyrogram version me nahi hai, isliye Date plain text line ki tarah lagti hai.
+
+## Commands (optional)
+/start, /menu - panel | /status | /stop - saari jobs roko | /cancel - input cancel
+/clean [channel_id] [start_id] [end_id] - range ke saath clean (buttons me range nahi)
+/restore [channel_id] [start_id] [end_id]
+/addchannel [id/@username]
+
+## Purane version se upgrade
+Purani global texts/mode/autoclean/backup settings pehli baar start par apne aap har channel me copy ho jati hain.
+
+## Limits
+- Ek saath bahut saare posts: naye posts turant, parallel edit hote hain (WORKERS=64). Telegram khud edit speed limit karta hai, to 100 posts me kuch second lag sakte hain; bot FloodWait par khud ruk kar retry karta hai.
+- Caption 1024 chars se lamba ho jaye (header/footer ke baad) to Telegram edit reject karta hai, wo post skip hota hai.
+- Bot sirf unhi posts ko edit kar sakta hai jo uske channel me hain aur jinpar bot admin hai.

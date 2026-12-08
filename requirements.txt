@@ -3,3 +3,4 @@ tgcrypto
 aiohttp
 motor
 dnspython
+tzdata
